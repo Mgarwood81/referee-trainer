@@ -1,19 +1,19 @@
 /* Offline support: cache the whole app on first visit.
  * Bump VERSION whenever you change any file so phones pick up the update. */
-const VERSION = "v1";
+const VERSION = "v2";
 const CACHE = "ref-trainer-" + VERSION;
 const FILES = [
   "./",
   "index.html",
   "manifest.webmanifest",
-  "css/styles.css",
-  "js/config.js",
-  "js/guide.js",
-  "js/questions.js",
-  "js/app.js",
-  "icons/icon.svg",
-  "icons/icon-192.png",
-  "icons/icon-512.png",
+  "styles.css",
+  "config.js",
+  "guide.js",
+  "questions.js",
+  "app.js",
+  "icon.svg",
+  "icon-192.png",
+  "icon-512.png",
 ];
 
 self.addEventListener("install", (e) => {
