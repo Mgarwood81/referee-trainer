@@ -1,6 +1,6 @@
 /* Offline support: cache the whole app on first visit.
  * Bump VERSION whenever you change any file so phones pick up the update. */
-const VERSION = "v3";
+const VERSION = "v4";
 const CACHE = "ref-trainer-" + VERSION;
 const FILES = [
   "./",
@@ -10,6 +10,7 @@ const FILES = [
   "config.js",
   "guide.js",
   "questions.js",
+  "cheatsheets.js",
   "app.js",
   "icon.svg",
   "icon-192.png",
