@@ -284,7 +284,9 @@
     const s = session;
     const it = s.items[s.i];
     const answered = s.answers[s.i] !== undefined;
-    const feedback = s.mode !== "test" && answered;
+    const feedback = answered; // every mode shows the result (and the rule if missed) before moving on
+    const missed = answered && s.answers[s.i] !== it.q.a;
+    const sec = sectionById(it.q.s);
     const title = s.mode === "test" ? C.certificateTitle + " test" : s.mode === "review" ? "Review" : sectionById(s.sectionId).title;
     render(`
       <div class="qhead"><span>${esc(title)}</span><span>${s.i + 1} / ${s.items.length}</span></div>
@@ -299,13 +301,21 @@
             return `<button class="opt ${cls}" data-i="${oi}" ${feedback ? "disabled" : ""}>${esc(it.q.o[oi])}</button>`;
           }).join("")}
         </div>
-        ${feedback ? `<div class="explain ${s.answers[s.i] === it.q.a ? "ok" : "bad"}"><b>${s.answers[s.i] === it.q.a ? "Correct." : "Not quite."}</b> ${esc(it.q.e)}
-            <a href="#/section/${it.q.s}">Read the rule</a></div>` : ""}
+        ${feedback && !missed ? `<div class="explain ok"><b>Correct.</b> ${esc(it.q.e)}</div>` : ""}
+        ${missed ? `<div class="explain bad">
+            <b>Missed. This counts as a wrong answer.</b>
+            <p class="rulebox-label">The rule</p>
+            <blockquote class="rulebox">${esc(it.q.r || it.q.e)}</blockquote>
+            <p class="rule-src">${esc(sec.title)} · Rulebook p. ${esc(sec.pages)}</p>
+            ${it.q.r && it.q.r !== it.q.e ? `<p>${esc(it.q.e)}</p>` : ""}
+            <details class="fullrule"><summary>Show the whole section</summary>${renderBlocks(sec.blocks)}</details>
+          </div>` : ""}
       </section>
       <div class="actions">
         ${s.mode === "test" ? `<button class="btn" id="quit">Quit test</button>` : `<button class="btn" id="quit">Stop</button>`}
-        ${(feedback || (s.mode === "test" && answered)) ? `<button class="btn primary" id="next">${s.i + 1 === s.items.length ? "Finish" : "Next"}</button>` : ""}
+        ${feedback ? `<button class="btn primary" id="next">${s.i + 1 === s.items.length ? "Finish" : "Next question"}</button>` : ""}
       </div>`, s.mode === "test" ? "test" : "study");
+    if (missed) document.querySelector(".explain").scrollIntoView({ block: "start" });
 
     document.querySelectorAll(".opt").forEach((b) => (b.onclick = () => {
       s.answers[s.i] = Number(b.dataset.i);
@@ -393,7 +403,8 @@
         <ul class="rules">
           <li>${C.testQuestionCount} questions drawn at random, covering every rule section.</li>
           <li>You need ${pct(C.testPassMark)} to pass.</li>
-          <li>No feedback until the end. You can retake it as often as you like.</li>
+          <li>If you miss a question you will see the rule straight away, then carry on. It still counts as missed.</li>
+          <li>You can retake the test as often as you like.</li>
         </ul>
         ${locked ? `<div class="callout">Pass every section quiz first. Still to do (${todo.length}):</div>
             <ul class="list">${todo.map((s) => `<li><a href="#/section/${s.id}"><span class="grow">${esc(s.title)}</span><small>${(p.quizzes[s.id] ? "best " + pct(p.quizzes[s.id].best) : "not started")}</small></a></li>`).join("")}</ul>`

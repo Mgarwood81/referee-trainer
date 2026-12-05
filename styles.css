@@ -168,3 +168,10 @@ mark { background: #ffe58a; padding: 0 1px; }
 /* keep the technique name visible while scrolling wide tables sideways */
 tbody th { position: sticky; left: 0; background: #fff; z-index: 1; box-shadow: 1px 0 0 var(--line); }
 thead th:first-child { position: sticky; left: 0; z-index: 2; }
+
+/* rule shown after a missed question */
+.rulebox-label { margin: .7rem 0 .2rem; font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--bad); }
+.rulebox { margin: 0; padding: .7rem .9rem; background: #fff; border-left: 4px solid var(--bad); border-radius: 6px; font-weight: 600; }
+.rule-src { margin: .3rem 0 .6rem; font-size: .8rem; color: var(--muted); }
+.fullrule { margin-top: .6rem; background: #fff; border-radius: 8px; padding: .5rem .8rem; }
+.fullrule summary { cursor: pointer; font-weight: 600; color: var(--brand); min-height: 32px; }
