@@ -111,6 +111,7 @@
         <a class="tile" href="#/study"><b>Study</b><span>All ${g.total} rule sections</span></a>
         <a class="tile" href="#/search"><b>Lookup</b><span>Search any rule fast</span></a>
         <a class="tile" href="#/review"><b>Review</b><span>Questions you missed</span></a>
+        <a class="tile wide" href="#/cheat"><b>Cheat sheets</b><span>Kids · Teens · Adults on one page each</span></a>
         <a class="tile" href="#/test"><b>Test</b><span>${C.testQuestionCount} questions · pass ${pct(C.testPassMark)}</span></a>
       </section>
       ${p.certificate ? `<a class="btn block" href="#/certificate">View certificate</a>` : ""}
@@ -203,6 +204,26 @@
     };
   }
 
+  // ---------------------------------------------------------------- cheat sheets
+  function viewCheat(id) {
+    const sheets = window.CHEATSHEETS || [];
+    const sh = sheets.find((c) => c.id === id) || sheets[0];
+    const box = (b) => `<div class="cbox ${b.good ? "good" : b.bad ? "badbox" : ""}">
+        <h3>${esc(b.title)}</h3>
+        ${b.table ? table(b.table.head, b.table.rows) : ""}
+        ${b.items ? `<ul>${b.items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>` : ""}
+        ${b.note ? `<p class="cnote">${esc(b.note)}</p>` : ""}</div>`;
+    render(`
+      <div class="segs noprint">${sheets.map((c) => `<a href="#/cheat/${c.id}" class="${c.id === sh.id ? "on" : ""}">${esc(c.title)}</a>`).join("")}</div>
+      <article class="sheet">
+        <h1>${esc(sh.title)} cheat sheet <small>${esc(sh.subtitle)}</small></h1>
+        <div class="cgrid">${sh.boxes.map(box).join("")}</div>
+        <p class="fine">Quick summary only. Unofficial; the official NAGA rules take priority.</p>
+      </article>
+      <div class="actions noprint"><button class="btn primary" id="print">Print or save as PDF</button></div>`, "search");
+    document.getElementById("print").onclick = () => window.print();
+  }
+
   // ---------------------------------------------------------------- search
   function searchIndex() {
     const out = [];
@@ -223,6 +244,7 @@
     INDEX = INDEX || searchIndex();
     render(`
       <h1>Rule lookup</h1>
+      <div class="sheetlinks">${(window.CHEATSHEETS || []).map((c) => `<a class="btn" href="#/cheat/${c.id}">${esc(c.title)} sheet</a>`).join("")}</div>
       <input id="q" type="search" placeholder="e.g. heel hook, blood, overtime, knee on belly" value="${esc(qs || "")}" autocomplete="off">
       <div class="chips">
         ${["heel hook", "stalling", "guillotine", "blood", "overtime", "advantage", "jumping guard", "blue belt"].map((c) => `<button class="chip" data-q="${c}">${c}</button>`).join("")}
@@ -501,6 +523,7 @@
       case "section": return viewSection(arg);
       case "quiz": return startQuiz(arg);
       case "review": return startReview();
+      case "cheat": return viewCheat(arg);
       case "search": return viewSearch(arg ? decodeURIComponent(arg) : "");
       case "test": return viewTestIntro();
       case "certificate": return viewCertificate();
